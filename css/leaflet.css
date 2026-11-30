@@ -1,0 +1,31 @@
+.product-leaflet {
+  padding: clamp(32px, 6vw, 72px) 0;
+  background: var(--color-bg-soft);
+}
+
+.product-leaflet h1,
+.product-leaflet-source {
+  margin-inline: 16px;
+  text-align: center;
+}
+
+.product-leaflet h1 {
+  color: var(--color-primary);
+}
+
+.product-leaflet-source a {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.product-leaflet-media {
+  width: min(100%, 860px);
+  margin-inline: auto;
+}
+
+.product-leaflet-media img,
+.product-leaflet-media video {
+  display: block;
+  width: 100%;
+  height: auto;
+}

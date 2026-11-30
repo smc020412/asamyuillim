@@ -51,7 +51,8 @@
     pointer-events: auto;
   }
 
-  .nav-links a {
+  .nav-links a,
+  .nav-links .nav-main-item {
     min-width: 0;
     padding: 13px 12px;
     color: var(--color-white) !important;
@@ -65,6 +66,20 @@
 
   .nav-links a:hover {
     background: rgba(255, 255, 255, 0.12);
+  }
+
+  .product-nav summary::after {
+    inset-inline-end: 16px;
+  }
+
+  .product-nav-links {
+    position: static;
+    padding: 0;
+    min-width: 0;
+    text-align: center;
+    border: 0;
+    box-shadow: none;
+    transform: none;
   }
 
   .mobile-menu-toggle {

@@ -2,7 +2,7 @@ const siteConfig = {
   overlayHeaderPages: ["home"],
   navItems: [
     { key: "about", label: "About", hoverLabel: "회사소개", path: "about/" },
-    { key: "works", label: "Product", hoverLabel: "아산율림제품", path: "works/" },
+    { key: "works", label: "Product", hoverLabel: "아산율림제품", path: "works/", leafletPath: "leaflet/" },
     { key: "contact", label: "Contact", hoverLabel: "연락처", path: "contact/" },
     { key: "store", label: "Store", hoverLabel: "네이버스토어", href: "https://smartstore.naver.com/asanyulim" },
   ],
@@ -14,6 +14,7 @@ function getCurrentPage() {
   if (path.includes("/about/")) return "about";
   if (path.includes("/works/")) return "works";
   if (path.includes("/contact/")) return "contact";
+  if (path.includes("/leaflet/")) return "leaflet";
   return "home";
 }
 
@@ -36,13 +37,24 @@ function renderSiteHeader() {
   const navLinks = siteConfig.navItems
     .map((item) => {
       const href = getNavItemHref(item, currentPage, basePath);
-      const activeClass = currentPage === item.key ? ' class="is-active" aria-current="page"' : "";
-      return `
-        <a href="${href}"${activeClass}>
-          <span class="nav-label nav-label-default">${item.label}</span>
-          <span class="nav-label nav-label-hover" aria-hidden="true">${item.hoverLabel}</span>
-        </a>
+      const isCurrent = currentPage === item.key;
+      const labels = `
+        <span class="nav-label nav-label-default">${item.label}</span>
+        <span class="nav-label nav-label-hover" aria-hidden="true">${item.hoverLabel}</span>
       `;
+      if (item.leafletPath) {
+        const leafletHref = currentPage === "leaflet" ? "./" : `${basePath}${item.leafletPath}`;
+        return `
+          <details class="product-nav">
+            <summary class="nav-main-item">${labels}</summary>
+            <div class="product-nav-links">
+              <a href="${href}"${isCurrent ? ' aria-current="page"' : ""}>제품 목록</a>
+              <a href="${leafletHref}"${currentPage === "leaflet" ? ' aria-current="page"' : ""}>제품 리플렛</a>
+            </div>
+          </details>
+        `;
+      }
+      return `<a class="nav-main-item${isCurrent ? " is-active" : ""}" href="${href}"${isCurrent ? ' aria-current="page"' : ""}>${labels}</a>`;
     })
     .join("");
 
@@ -370,6 +382,42 @@ function initContactIntroAnimation() {
 
   requestAnimationFrame(() => {
     contactPage.classList.add("is-ready");
+  });
+}
+
+// details가 열림 상태를 소유하며 마우스, 터치, 키보드로 조작한다.
+function initProductNavigation() {
+  const disclosure = document.querySelector(".product-nav");
+  if (!disclosure) return;
+  const trigger = disclosure.querySelector("summary");
+
+  disclosure.addEventListener("pointerenter", (event) => {
+    if (event.pointerType === "mouse") disclosure.open = true;
+  });
+
+  disclosure.addEventListener("pointerleave", (event) => {
+    if (event.pointerType === "mouse" && !disclosure.querySelector(".product-nav-links :focus")) {
+      disclosure.open = false;
+    }
+  });
+
+  disclosure.addEventListener("focusout", (event) => {
+    if (!disclosure.contains(event.relatedTarget) && !disclosure.matches(":hover")) {
+      disclosure.open = false;
+    }
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!disclosure.contains(event.target) || event.target.closest(".product-nav-links a")) {
+      disclosure.open = false;
+    }
+  });
+
+  disclosure.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && disclosure.open) {
+      disclosure.open = false;
+      trigger.focus();
+    }
   });
 }
 
@@ -780,5 +828,6 @@ initBuyerMeetingGallery();
 initCertificateLightbox();
 initContactIntroAnimation();
 initMobileNavigation();
+initProductNavigation();
 syncHeaderScrollState();
 window.addEventListener("scroll", syncHeaderScrollState, { passive: true });
