@@ -1,31 +1,85 @@
-.product-leaflet {
-  padding: clamp(32px, 6vw, 72px) 0;
-  background: var(--color-bg-soft);
-}
-
-.product-leaflet h1,
-.product-leaflet-source {
-  margin-inline: 16px;
+.reader {
+  padding: 4px 4px 24px;
   text-align: center;
+  background: #f4f5ef;
 }
-
-.product-leaflet h1 {
-  color: var(--color-primary);
+.book-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  /* Fit the full spread between the header and the bottom of the viewport. */
+  width: min(100%, calc((100svh - var(--header-height) - 62px) * 1.416));
+  margin: auto;
+  aspect-ratio: 2400 / 1695;
+  touch-action: pan-y pinch-zoom;
+  user-select: none;
+  cursor: grab;
+  filter: drop-shadow(0 6px 9px #19362630) drop-shadow(0 2px 1px #19362642);
 }
-
-.product-leaflet-source a {
-  color: var(--color-primary);
-  text-decoration: underline;
-}
-
-.product-leaflet-media {
-  width: min(100%, 860px);
-  margin-inline: auto;
-}
-
-.product-leaflet-media img,
-.product-leaflet-media video {
-  display: block;
+.book-stage:active { cursor: grabbing; }
+.book {
+  position: relative;
+  display: flex;
+  height: 100%;
   width: 100%;
-  height: auto;
+  perspective: 1500px;
+}
+.book.single { width: 50%; }
+.leaf { position: relative; flex: 1; overflow: hidden; background: white; }
+.leaf img { width: 100%; height: 100%; max-width: none; pointer-events: none; }
+.leaf.half img { width: 200%; }
+.leaf.right img { transform: translateX(-50%); }
+/* Motion layers exist only during a turn. The stage clips the folded edge on mobile. */
+.fold-scene {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.leaf.binding-left::after,
+.leaf.binding-right::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 3%;
+  pointer-events: none;
+  opacity: var(--binding-opacity, 1);
+}
+.leaf.binding-left::after {
+  left: 0;
+  background: linear-gradient(to right, #23261832, transparent);
+}
+.leaf.binding-right::after {
+  right: 0;
+  background: linear-gradient(to left, #23261820, transparent);
+}
+.fold-scene > .leaf, .fold-paper { position: absolute; inset-block: 0; width: 50%; }
+.fold-paper { z-index: 2; }
+.fold-paper,
+.fold-paper .leaf { scale: var(--fold-x, 1) var(--fold-y, 1); }
+.fold-paper.reverse { --fold-x: -1; }
+.fold-paper.from-top { --fold-y: -1; }
+.fold-paper .leaf { height: 100%; }
+.fold-paper .peel-top, .fold-paper .peel-back { background: #fff; }
+.fold-paper .peel-bottom { background: transparent; }
+.fold-paper .peel-top-shadow,
+.fold-paper .peel-back-shadow,
+.fold-paper .peel-bottom-shadow { opacity: var(--fold-shadow-opacity, 0); }
+.book-stage.folding { overflow: clip; }
+.book-stage.folding > .book { visibility: hidden; }
+@media (max-width: 700px) { .fold-paper { width: 100%; } }
+.paging, .languages { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin-top: 14px; }
+.languages { margin: 4px 0 10px; }
+.reader button {
+  cursor: pointer; border: 1px solid #bac8b9; border-radius: 8px; background: white;
+  color: #234823; min-height: 44px; padding: 6px 16px;
+}
+.paging button { font-size: 1.6rem; line-height: 1; min-width: 44px; }
+.paging output { min-width: 7em; font-variant-numeric: tabular-nums; }
+.reader button:disabled { opacity: .4; cursor: default; }
+.languages button[aria-pressed="true"] { background: var(--color-primary); color: white; border-color: var(--color-primary); }
+.original { display: inline-block; margin-top: 12px; color: var(--color-primary); text-decoration: underline; }
+@media (max-width: 700px) {
+  .book-stage { width: 100%; aspect-ratio: 1200 / 1695; }
+  .book.single { width: 100%; }
+  .languages button { padding-inline: 10px; }
 }
