@@ -390,13 +390,15 @@ function initProductNavigation() {
   const disclosure = document.querySelector(".product-nav");
   if (!disclosure) return;
   const trigger = disclosure.querySelector("summary");
+  const mobileToggle = disclosure.closest(".site-nav").querySelector(".mobile-menu-toggle");
+  const usesHover = (event) => event.pointerType === "mouse" && mobileToggle.offsetWidth === 0;
 
   disclosure.addEventListener("pointerenter", (event) => {
-    if (event.pointerType === "mouse") disclosure.open = true;
+    if (usesHover(event)) disclosure.open = true;
   });
 
   disclosure.addEventListener("pointerleave", (event) => {
-    if (event.pointerType === "mouse" && !disclosure.querySelector(".product-nav-links :focus")) {
+    if (usesHover(event) && !disclosure.querySelector(".product-nav-links :focus")) {
       disclosure.open = false;
     }
   });
