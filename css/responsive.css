@@ -83,7 +83,8 @@
     display: none;
   }
 
-  .product-nav > summary {
+  .nav-links .product-nav > summary.nav-main-item {
+    display: block;
     padding-inline: 32px;
   }
 
