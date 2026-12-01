@@ -14,6 +14,7 @@
   const totalPages = 16;
   const dragSlop = 6;
   const commitProgress = 0.25;
+  const compactTouchDragScale = 2;
   const supportedLanguages = new Map(languages.map(button => [button.lang, button]));
   const preferences = navigator.languages?.length ? navigator.languages : [navigator.language];
   const preferredLanguage = preferences
@@ -70,14 +71,14 @@
     drag = null;
   }
 
-  function begin(direction, fromTop = false) {
+  function begin(direction, fromTop = false, dragScale = 1) {
     const pages = visiblePages();
     const target = direction > 0 ? pages.at(-1) + 1 : pages[0] - 1;
     if (target < 1 || target > totalPages || active) return false;
     const fold = !reducedMotion.matches && window.Peel?.supported
       ? createBookFold(stage, pages, visiblePages(target), direction, compact.matches, fromTop, createLeaf)
       : null;
-    const travel = fold?.travel ?? 2 * book.firstElementChild.clientWidth;
+    const travel = (fold?.travel ?? 2 * book.firstElementChild.clientWidth) / dragScale;
     active = { target, direction, fold, travel, progress: 0, lift: 0 };
     fold?.draw(0, 0);
     return true;
@@ -149,7 +150,9 @@
       const sideways = Math.abs(dx) >= Math.abs(dy);
       const direction = sideways ? (dx < 0 ? 1 : -1) : drag.cornerDirection;
       if (!direction) { drag = null; return; }
-      if (!begin(direction, drag.fromTop)) return;
+      // Fit a full turn into one page width on compact touch screens.
+      const dragScale = compact.matches && event.pointerType === "touch" ? compactTouchDragScale : 1;
+      if (!begin(direction, drag.fromTop, dragScale)) return;
     }
     active.progress = Math.max(0, Math.min(1, -dx * active.direction / active.travel));
     active.lift = Math.max(0, Math.min(stage.clientHeight, drag.fromTop ? dy : -dy));
